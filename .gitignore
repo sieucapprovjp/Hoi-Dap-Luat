@@ -47,6 +47,8 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 data/system_state.json
+data/partners.json
+data/events.jsonl
 
 # IDEs
 .idea/

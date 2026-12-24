@@ -83,7 +83,7 @@ class SecurityAndRateLimitMiddleware(BaseHTTPMiddleware):
         path = request.url.path
         if path == "/v1/health":
             response = await call_next(request)
-            self._add_security_headers(response)
+            self._add_security_headers(response, path)
             return response
 
         # 2. Kiểm tra Spend Guard
@@ -118,10 +118,13 @@ class SecurityAndRateLimitMiddleware(BaseHTTPMiddleware):
             )
 
         response = await call_next(request)
-        self._add_security_headers(response)
+        self._add_security_headers(response, path)
         return response
 
-    def _add_security_headers(self, response: Response) -> None:
+    def _add_security_headers(self, response: Response, path: str = "") -> None:
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        # Route nhúng /embed kiểm soát việc nhúng bằng CSP frame-ancestors (M6);
+        # X-Frame-Options SAMEORIGIN đặt ở đây sẽ chặn đối tác nhúng hợp lệ.
+        if path != "/embed":
+            response.headers["X-Frame-Options"] = "SAMEORIGIN"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"

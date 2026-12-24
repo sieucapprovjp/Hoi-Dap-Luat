@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     FRESHNESS_STORE: str = "auto"  # auto | db | file
     SYSTEM_STATE_FILE: str = "data/system_state.json"
 
+    # Partners & stats (M6)
+    PARTNER_STORE: str = "auto"  # auto | db | file
+    PARTNERS_FILE: str = "data/partners.json"
+    EVENTS_FILE: str = "data/events.jsonl"
+    STATS_MIN_CELL_COUNT: int = 20  # k-anonymity: ô thống kê nhỏ hơn k bị ẩn
+
     # System & Release
     RELEASE_ID: str = "v0.1.0-dev"
     ENVIRONMENT: str = "development"

@@ -1,25 +1,30 @@
 """POST /v1/assess — xác định nghĩa vụ thuế hộ kinh doanh bằng bộ quy tắc (M2)."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from app.api.deps import get_optional_partner
 from app.core.config import settings
 from app.freshness.status import get_data_status
+from app.partners.store import PartnerRecord
 from app.rules.engine import (
     DISCLAIMER,
     OutOfScopeTaxYearError,
     assess,
     estimate_annual_revenue_million_vnd,
 )
+from app.stats.events import EventRecord, record_event
 
 router = APIRouter(prefix="/v1", tags=["Assess"])
 
 
 class AssessRequest(BaseModel):
-    revenue_million_vnd: int = Field(ge=0, description="Doanh thu cả năm, triệu đồng")
-    tax_year: int = Field(description="Kỳ thuế, ví dụ 2026")
+    revenue_million_vnd: int = Field(
+        ge=0, description="Doanh thu cả năm, triệu đồng", examples=[800]
+    )
+    tax_year: int = Field(description="Kỳ thuế, ví dụ 2026", examples=[2026])
     industry: str | None = None
     locations: int | None = None
     channels: list[str] | None = None
@@ -80,7 +85,10 @@ def _item_out(item) -> ItemOut:
 
 
 @router.post("/assess", response_model=AssessResponse)
-async def assess_endpoint(payload: AssessRequest) -> AssessResponse:
+async def assess_endpoint(
+    payload: AssessRequest,
+    partner: PartnerRecord | None = Depends(get_optional_partner),
+) -> AssessResponse:
     try:
         outcome = assess(
             revenue_million_vnd=payload.revenue_million_vnd,
@@ -90,6 +98,14 @@ async def assess_endpoint(payload: AssessRequest) -> AssessResponse:
         raise HTTPException(
             status_code=422, detail=str(exc)
         ) from exc
+    record_event(
+        EventRecord(
+            day=date.today(),
+            topic="assess",
+            partner_id=partner.id if partner else None,
+            group_id=outcome.group.id,
+        )
+    )
     return AssessResponse(
         data_status=get_data_status(),
         updated_at=datetime.now(timezone.utc).isoformat(),

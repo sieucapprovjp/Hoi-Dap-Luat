@@ -2,21 +2,27 @@
 
 from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.api.deps import get_optional_partner
 from app.core.config import settings
 from app.freshness.status import get_data_status
 from app.llm.interface import get_embedder, get_llm_client
+from app.partners.store import PartnerRecord
 from app.retrieval.service import ask_question
 from app.retrieval.sources import load_records
 from app.rules.engine import DISCLAIMER
+from app.stats.events import EventRecord, record_event
 
 router = APIRouter(prefix="/v1", tags=["Ask"])
 
 
 class AskRequest(BaseModel):
-    question: str = Field(description="Câu hỏi của tiểu thương")
+    question: str = Field(
+        description="Câu hỏi của tiểu thương",
+        examples=["Hộ kinh doanh doanh thu bao nhiêu thì được miễn thuế?"],
+    )
     as_of: date | None = Field(default=None, description="Ngày áp dụng văn bản hiệu lực; mặc định hôm nay")
 
 
@@ -42,20 +48,11 @@ class AskResponse(BaseModel):
     disclaimer: str = DISCLAIMER
 
 
-def _record_event(topic: str | None) -> None:
-    """Ghi sự kiện ẩn danh (chỉ ngày + topic). Best-effort: không lưu câu hỏi/IP."""
-    try:
-        from app.db.models import Event
-        from app.db.session import session_scope
-
-        with session_scope() as session:
-            session.add(Event(day=date.today(), partner_id=None, topic=topic or "unknown", group_id=None))
-    except Exception:
-        return
-
-
 @router.post("/ask", response_model=AskResponse)
-async def ask_endpoint(payload: AskRequest) -> AskResponse:
+async def ask_endpoint(
+    payload: AskRequest,
+    partner: PartnerRecord | None = Depends(get_optional_partner),
+) -> AskResponse:
     if len(payload.question) > settings.QUESTION_MAX_CHARS:
         raise HTTPException(
             status_code=422,
@@ -68,7 +65,14 @@ async def ask_endpoint(payload: AskRequest) -> AskResponse:
         embedder=get_embedder(),
         as_of=payload.as_of,
     )
-    _record_event(outcome.get("topic"))
+    record_event(
+        EventRecord(
+            day=date.today(),
+            topic=outcome.get("topic") or "unknown",
+            partner_id=partner.id if partner else None,
+            group_id=None,
+        )
+    )
     return AskResponse(
         status=outcome["status"],
         answer=outcome["answer"],
