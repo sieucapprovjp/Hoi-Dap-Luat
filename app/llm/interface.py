@@ -115,5 +115,5 @@ def get_llm_client() -> LLMClient:
 def get_embedder() -> Embedder:
     """Factory lấy Embedder theo cấu hình."""
     if settings.EMBED_PROVIDER == "mock":
-        return MockEmbedder()
+        return MockEmbedder(dim=settings.EMBED_DIM)
     raise NotImplementedError(f"Embedder provider '{settings.EMBED_PROVIDER}' chưa được kích hoạt trong M0.")

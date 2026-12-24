@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     LLM_PROVIDER: Literal["gemini", "anthropic", "mock"] = "mock"
     LLM_API_KEY: str | None = None
     EMBED_PROVIDER: Literal["gemini", "anthropic", "mock"] = "mock"
+    # Kích thước vector embedding; phải khớp với Embedder đang dùng (mock mặc định 384).
+    # Đổi giá trị này đồng nghĩa phải tạo lại cột vector ở cấp DB (migration mới) và reindex.
+    EMBED_DIM: int = 384
 
     # Admin Token: không có giá trị mặc định dùng được; production bắt buộc cấu hình (xem _validate_production).
     ADMIN_TOKEN: str = ""
