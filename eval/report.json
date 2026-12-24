@@ -1,0 +1,197 @@
+{
+  "run_at": "2026-12-24T15:11:13.624703+00:00",
+  "release_id": "v0.1.0-dev",
+  "live": false,
+  "metrics": {
+    "tier1_accuracy": 1.0,
+    "tier2_accuracy": 0.0,
+    "refusal_accuracy": 1.0,
+    "trap_time_accuracy": 1.0,
+    "cited_rate": 1.0,
+    "total_cases": 12,
+    "passed_cases": 11
+  },
+  "cases": [
+    {
+      "id": "a001",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g1",
+      "details": {
+        "blocks": {
+          "must_do": 2,
+          "exempt": 1,
+          "notes": 1
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a002",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g1",
+      "details": {
+        "blocks": {
+          "must_do": 2,
+          "exempt": 1,
+          "notes": 1
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a003",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g2",
+      "details": {
+        "blocks": {
+          "must_do": 3,
+          "exempt": 0,
+          "notes": 1
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a004",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g2",
+      "details": {
+        "blocks": {
+          "must_do": 3,
+          "exempt": 0,
+          "notes": 1
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a005",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g3",
+      "details": {
+        "blocks": {
+          "must_do": 3,
+          "exempt": 0,
+          "notes": 2
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a006",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g3",
+      "details": {
+        "blocks": {
+          "must_do": 3,
+          "exempt": 0,
+          "notes": 2
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a007",
+      "type": "assess",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g4",
+      "details": {
+        "blocks": {
+          "must_do": 3,
+          "exempt": 0,
+          "notes": 2
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "a008",
+      "type": "assess",
+      "passed": true,
+      "behavior": "refuse",
+      "group_id": null,
+      "details": {
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    },
+    {
+      "id": "q001",
+      "type": "ask",
+      "passed": false,
+      "behavior": "refuse",
+      "group_id": null,
+      "citations": 0,
+      "details": {
+        "must_include_ok": true,
+        "must_cite_ok": true,
+        "trap_ok": true,
+        "reason": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "q002",
+      "type": "out_of_scope",
+      "passed": true,
+      "behavior": "refuse",
+      "group_id": null,
+      "citations": 0,
+      "details": {
+        "must_include_ok": true,
+        "must_cite_ok": true,
+        "trap_ok": true,
+        "reason": "out_of_scope"
+      }
+    },
+    {
+      "id": "q003",
+      "type": "out_of_scope",
+      "passed": true,
+      "behavior": "refuse",
+      "group_id": null,
+      "citations": 0,
+      "details": {
+        "must_include_ok": true,
+        "must_cite_ok": true,
+        "trap_ok": true,
+        "reason": "local_regulation"
+      }
+    },
+    {
+      "id": "t001",
+      "type": "trap_time",
+      "passed": true,
+      "behavior": "answer",
+      "group_id": "g1",
+      "details": {
+        "blocks": {
+          "must_do": 2,
+          "exempt": 1,
+          "notes": 1
+        },
+        "must_include_ok": true,
+        "trap_ok": true
+      }
+    }
+  ]
+}

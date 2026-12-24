@@ -1,0 +1,8 @@
+{
+  "_comment": "Ngưỡng cổng phát hành mặc định cho giai đoạn hiện tại. tier2_accuracy để 0 vì corpus<M3> chưa nạp văn bản đã kiểm chứng; nâng ngưỡng khi có corpus và đáp án chuẩn. Mọi khóa bắt đầu bằng _ bị gate bỏ qua.",
+  "tier1_accuracy": 1.0,
+  "tier2_accuracy": 0.0,
+  "refusal_accuracy": 1.0,
+  "trap_time_accuracy": 1.0,
+  "cited_rate": 1.0
+}

@@ -19,7 +19,7 @@
 | M5 Độ mới + `data_status` | Đã có logic + CLI + endpoint, kho DB/file dự phòng song song | `app/freshness/status.py` (ưu tiên stale > pending_review > current, `STALE_AFTER_DAYS=3`), CLI `python -m app.freshness pending add/list/triage/approve/reject` + `touch-checked`, `GET /v1/status` + `/v1/changelog`; `/v1/assess` và `/v1/ask` đọc `data_status` từ đây. |
 | M6 API đối tác + embed + thống kê | Đã có (kho DB/file dự phòng như M5) | `X-API-Key` lưu băm, kiểm tra origin + hạn mức riêng (429), CLI `python -m app.partners create` in khoá một lần, `/embed?partner=` chỉ logo/màu + CSP frame-ancestors, `/admin/stats` ẩn ô < k=20, events không định danh. |
 | M7 Giao diện React | Đã có giao diện thật + component test | React+Vite+TS trong `frontend/src`: 3 tab Tính nghĩa vụ/Hỏi đáp/Độ tin cậy, ước tính doanh thu, banner trạng thái (không chỉ dựa vào màu), trích dẫn bấm xem, `src/i18n/vi.ts`, một lớp `api/client.ts`, nhúng partner qua CSS variables, link cổng thuế từ `config/links.json` (null + TODO). |
-| M8 Eval harness | Chưa làm | Làm song song được với M4; là cổng phát hành, không phải việc cuối. |
+| M8 Eval harness | Đã có harness + golden set + gate + reliability | `python -m eval.run [--live]` (mặc định mock), `eval/golden.jsonl` 12 ca (biên theo M2, 2025 refused, ngoài phạm vi, bẫy mốc 500 triệu), `eval/report.json/.md`, `python -m eval.gate` theo `eval/thresholds.json`, `GET /v1/reliability`. Đáp án pháp lý chuẩn và corpus kiểm chứng vẫn chờ con người điền/nạp. |
 
 ## Thứ tự triển khai
 
