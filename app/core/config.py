@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     REQUIRE_VERIFIED_CHUNKS: bool = False  # False: vẫn dùng chunk chưa duyệt nhưng gắn cờ unverified
     ASK_MIN_RELEVANCE_SCORE: float = 0.01  # ngưỡng điểm liên quan cho verifier (RRF scale)
     ASK_ROUTER_LLM_ENABLED: bool = False  # phân loại bằng LLM cho câu mơ hồ (tắt mặc định)
+    ALLOW_JSONL_FALLBACK: bool = True  # dev/demo: đọc data/processed/*.jsonl khi DB chưa sẵn sàng
 
     # Freshness (M5)
     STALE_AFTER_DAYS: int = 3

@@ -15,7 +15,7 @@
 | M1 Database + migration | Đã có schema + migration, chờ kiểm chứng trên Postgres thật | `app/db/models.py` (9 bảng), `migrations/versions/0001_initial_schema.py` (vector/unaccent, GIN + HNSW), `app/db/effective.py`, seed/reindex. Đã kiểm chứng offline-SQL; chạy lên/xuống thật cần `TEST_DATABASE_URL`. |
 | M2 Rule Engine + `/v1/assess` | Đã có engine + endpoint, nội dung pháp lý chờ kiểm chứng | `app/rules/engine.py`, `rules/rules.json` (biên 3/50 tỷ `verified=false`), `rules/changelog.json`, `POST /v1/assess` + `GET /v1/assess/estimate`. Checklist hiện là khung `verified=false` chờ đối chiếu văn bản gốc ở M3. |
 | M3 Ingest PDF → chunk | Đã có parser + CLI + dry-run, ghi DB chờ nối Postgres | `python -m app.ingest run/reindex/amend/review/verify`; tách Chương/Điều/Khoản/Điểm, `path_text`, amend đóng `effective_to` không xoá chunk cũ. OCR là hook báo rõ khi thiếu công cụ. |
-| M4 Truy xuất + `/v1/ask` | Chưa làm | Cần M1 + M3; verifier bằng mã là cổng chất lượng bắt buộc. |
+| M4 Truy xuất + `/v1/ask` | Đã có lõi truy xuất lai + endpoint + verifier, nguồn DB là đường dự phòng JSONL khi chưa nối DB | `app/retrieval/` (router từ khoá, RRF từ khoá+vector, verifier mã: chunk_id/quote/con số lạ/điểm liên quan), `POST /v1/ask`. SQL full-text/pgvector thật sẽ thay tầng nạp candidate khi nối Postgres. |
 | M5 Độ mới + `data_status` | Chưa làm | Cần M1, gắn vào M2/M4 sau khi có hai endpoint. |
 | M6 API đối tác + embed + thống kê | Chưa làm | Cần M1, M2, M4. |
 | M7 Giao diện React | Chưa làm | Cần M2; làm giao diện thật (React+Vite+TS) thay placeholder hiện tại. |
