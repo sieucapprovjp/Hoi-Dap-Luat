@@ -13,7 +13,7 @@
 |---|---|---|
 | M0 Khung dự án | Đã có (khung) | FastAPI `/v1/health`, config, middleware, mock LLM/Embedder, Docker 7860. Frontend mới là placeholder tĩnh, chưa phải React+TS. |
 | M1 Database + migration | Đã có schema + migration, chờ kiểm chứng trên Postgres thật | `app/db/models.py` (9 bảng), `migrations/versions/0001_initial_schema.py` (vector/unaccent, GIN + HNSW), `app/db/effective.py`, seed/reindex. Đã kiểm chứng offline-SQL; chạy lên/xuống thật cần `TEST_DATABASE_URL`. |
-| M2 Rule Engine + `/v1/assess` | Chưa làm | `rules/` chưa có `rules.json`; đây là lõi sản phẩm, làm ngay sau M1. |
+| M2 Rule Engine + `/v1/assess` | Đã có engine + endpoint, nội dung pháp lý chờ kiểm chứng | `app/rules/engine.py`, `rules/rules.json` (biên 3/50 tỷ `verified=false`), `rules/changelog.json`, `POST /v1/assess` + `GET /v1/assess/estimate`. Checklist hiện là khung `verified=false` chờ đối chiếu văn bản gốc ở M3. |
 | M3 Ingest PDF → chunk | Chưa làm | Cần M1. |
 | M4 Truy xuất + `/v1/ask` | Chưa làm | Cần M1 + M3; verifier bằng mã là cổng chất lượng bắt buộc. |
 | M5 Độ mới + `data_status` | Chưa làm | Cần M1, gắn vào M2/M4 sau khi có hai endpoint. |

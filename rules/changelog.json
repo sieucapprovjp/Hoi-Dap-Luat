@@ -1,0 +1,16 @@
+[
+  {
+    "id": "threshold-500-to-1000",
+    "effective_from": "2026-01-01",
+    "summary_vi": "Ngưỡng chuyển từ 500 triệu lên 1 tỷ đồng (cấu trúc dữ liệu cho changes_affecting_you; nội dung pháp lý chờ đối chiếu văn bản gốc).",
+    "verified": false,
+    "doc_ref": null,
+    "todo": "Điền số hiệu văn bản và xác minh ngưỡng sau khi đối chiếu văn bản gốc.",
+    "condition": {
+      "min_million_vnd_exclusive": 500,
+      "min_million_vnd_inclusive": null,
+      "max_million_vnd_inclusive": 1000,
+      "max_million_vnd_exclusive": null
+    }
+  }
+]

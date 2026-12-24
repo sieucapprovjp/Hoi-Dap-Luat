@@ -1,0 +1,126 @@
+{
+  "rule_sets": [
+    {
+      "id": "household-tax-2026",
+      "effective_from": "2026-01-01",
+      "tax_year_from": 2026,
+      "tax_year_to": null,
+      "verified": false,
+      "assumptions": [
+        "Biên doanh thu 3 tỷ và 50 tỷ đồng là GIẢ ĐỊNH (verified=false), chờ đối chiếu văn bản gốc.",
+        "Toàn bộ mục checklist đang verified=false: nội dung chi tiết, hạn nộp và căn cứ pháp lý chờ con người đối chiếu văn bản gốc rồi mới đặt verified=true. Không điền thêm số liệu pháp lý suy đoán.",
+        "Tỷ lệ thuế theo ngành chưa có trong cấu hình (rate_by_industry=null kèm TODO ở tầng API)."
+      ],
+      "groups": [
+        {
+          "id": "g1",
+          "label": "Doanh thu đến 1 tỷ đồng",
+          "min_million_vnd": 0,
+          "min_inclusive": true,
+          "max_million_vnd": 1000,
+          "max_inclusive": true,
+          "verified": false,
+          "notes": "Cận trên 1 tỷ đồng lấy từ kịch bản thay đổi ngưỡng trong changelog; vẫn cần đối chiếu văn bản gốc."
+        },
+        {
+          "id": "g2",
+          "label": "Doanh thu trên 1 tỷ đến 3 tỷ đồng",
+          "min_million_vnd": 1000,
+          "min_inclusive": false,
+          "max_million_vnd": 3000,
+          "max_inclusive": true,
+          "verified": false,
+          "notes": "Cận trên 3 tỷ đồng là GIẢ ĐỊNH, chờ kiểm chứng."
+        },
+        {
+          "id": "g3",
+          "label": "Doanh thu trên 3 tỷ đến dưới 50 tỷ đồng",
+          "min_million_vnd": 3000,
+          "min_inclusive": false,
+          "max_million_vnd": 50000,
+          "max_inclusive": false,
+          "verified": false,
+          "notes": "Cận trên 50 tỷ đồng là GIẢ ĐỊNH, chờ kiểm chứng."
+        },
+        {
+          "id": "g4",
+          "label": "Doanh thu từ 50 tỷ đồng trở lên",
+          "min_million_vnd": 50000,
+          "min_inclusive": true,
+          "max_million_vnd": null,
+          "max_inclusive": false,
+          "verified": false,
+          "notes": "Cận dưới 50 tỷ đồng là GIẢ ĐỊNH, chờ kiểm chứng."
+        }
+      ],
+      "checklist": [
+        {
+          "id": "common-declare",
+          "kind": "must_do",
+          "title": "Kê khai thuế theo quy định hiện hành",
+          "detail": "Thực hiện kê khai theo quy định hiện hành. TODO: điền kỳ kê khai, hạn nộp và căn cứ sau khi đối chiếu văn bản gốc.",
+          "deadline": null,
+          "legal_basis": "",
+          "verified": false,
+          "effective_from": "2026-01-01",
+          "applies_to_groups": []
+        },
+        {
+          "id": "common-invoice",
+          "kind": "must_do",
+          "title": "Xuất hoá đơn khi bán hàng hoá, cung cấp dịch vụ",
+          "detail": "Thực hiện việc xuất hoá đơn theo quy định hiện hành. TODO: điền trường hợp áp dụng và thời điểm xuất sau khi đối chiếu văn bản gốc.",
+          "deadline": null,
+          "legal_basis": "",
+          "verified": false,
+          "effective_from": "2026-01-01",
+          "applies_to_groups": []
+        },
+        {
+          "id": "common-records",
+          "kind": "note",
+          "title": "Cần chú ý lưu trữ chứng từ doanh thu",
+          "detail": "Lưu trữ chứng từ liên quan đến doanh thu để đối chiếu khi cần. TODO: điền danh mục chứng từ và thời hạn lưu trữ sau khi đối chiếu văn bản gốc.",
+          "deadline": null,
+          "legal_basis": "",
+          "verified": false,
+          "effective_from": "2026-01-01",
+          "applies_to_groups": []
+        },
+        {
+          "id": "g1-threshold",
+          "kind": "exempt",
+          "title": "Được miễn trong ngưỡng doanh thu theo quy định hiện hành",
+          "detail": "Hộ trong nhóm doanh thu này thuộc diện được miễn theo quy định hiện hành đối với các nghĩa vụ trong ngưỡng. TODO: đối chiếu ngưỡng chính xác và phạm vi được miễn với văn bản gốc trước khi coi mục này là đã kiểm chứng.",
+          "deadline": null,
+          "legal_basis": "",
+          "verified": false,
+          "effective_from": "2026-01-01",
+          "applies_to_groups": ["g1"]
+        },
+        {
+          "id": "above-g1-declare",
+          "kind": "must_do",
+          "title": "Kê khai định kỳ theo quy định hiện hành",
+          "detail": "Hộ có doanh thu trên ngưỡng thực hiện kê khai định kỳ theo quy định hiện hành. TODO: điền kỳ kê khai và hạn nộp sau khi đối chiếu văn bản gốc.",
+          "deadline": null,
+          "legal_basis": "",
+          "verified": false,
+          "effective_from": "2026-01-01",
+          "applies_to_groups": ["g2", "g3", "g4"]
+        },
+        {
+          "id": "large-revenue-note",
+          "kind": "note",
+          "title": "Cần chú ý nghĩa vụ quản lý ở nhóm doanh thu cao",
+          "detail": "Ở nhóm doanh thu cao, cần chú ý các yêu cầu quản lý đi kèm theo quy định hiện hành. TODO: điền nội dung cụ thể sau khi đối chiếu văn bản gốc.",
+          "deadline": null,
+          "legal_basis": "",
+          "verified": false,
+          "effective_from": "2026-01-01",
+          "applies_to_groups": ["g3", "g4"]
+        }
+      ]
+    }
+  ]
+}
