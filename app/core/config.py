@@ -39,6 +39,22 @@ class Settings(BaseSettings):
     RATE_LIMIT_PER_MIN: int = 60
     SPEND_GUARD_USD_PER_DAY: float = 10.0
 
+    # Ingest (M3)
+    CHUNK_MAX_CHARS: int = 2000  # Điều dài hơn ngưỡng này bị tách theo Khoản
+    INGEST_LOW_TEXT_PAGE_CHARS: int = 50  # Trang ít ký tự hơn ngưỡng bị nghi là ảnh/scan
+
+    # Ask / retrieval (M4)
+    QUESTION_MAX_CHARS: int = 1000
+    ASK_TOP_K: int = 8
+    REQUIRE_VERIFIED_CHUNKS: bool = False  # False: vẫn dùng chunk chưa duyệt nhưng gắn cờ unverified
+    ASK_MIN_RELEVANCE_SCORE: float = 0.01  # ngưỡng điểm liên quan cho verifier (RRF scale)
+    ASK_ROUTER_LLM_ENABLED: bool = False  # phân loại bằng LLM cho câu mơ hồ (tắt mặc định)
+
+    # Freshness (M5)
+    STALE_AFTER_DAYS: int = 3
+    FRESHNESS_STORE: str = "auto"  # auto | db | file
+    SYSTEM_STATE_FILE: str = "data/system_state.json"
+
     # System & Release
     RELEASE_ID: str = "v0.1.0-dev"
     ENVIRONMENT: str = "development"
