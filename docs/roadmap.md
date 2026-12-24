@@ -1,0 +1,66 @@
+# Lộ trình phát triển dài hạn (post-hackathon)
+
+> Dự án khởi đầu là bản nộp hackathon làm nhanh trong 1 tuần. Cuộc thi đã kết thúc;
+> từ nay phát triển dài hạn: làm theo phụ thuộc kỹ thuật, mỗi bước có test và
+> tiêu chí nghiệm thu rõ ràng, không còn đường tắt chạy nhanh.
+
+Đặc tả từng module (M0–M8) nằm trong `AGENTS.md`. File này chỉ xếp thứ tự,
+điều kiện qua bước và cổng chất lượng chung.
+
+## Trạng thái hiện tại
+
+| Module | Trạng thái | Ghi chú |
+|---|---|---|
+| M0 Khung dự án | Đã có (khung) | FastAPI `/v1/health`, config, middleware, mock LLM/Embedder, Docker 7860. Frontend mới là placeholder tĩnh, chưa phải React+TS. |
+| M1 Database + migration | Chưa làm | Thư mục `migrations/` mới có `.gitkeep`; chưa có schema pgvector. |
+| M2 Rule Engine + `/v1/assess` | Chưa làm | `rules/` chưa có `rules.json`; đây là lõi sản phẩm, làm ngay sau M1. |
+| M3 Ingest PDF → chunk | Chưa làm | Cần M1. |
+| M4 Truy xuất + `/v1/ask` | Chưa làm | Cần M1 + M3; verifier bằng mã là cổng chất lượng bắt buộc. |
+| M5 Độ mới + `data_status` | Chưa làm | Cần M1, gắn vào M2/M4 sau khi có hai endpoint. |
+| M6 API đối tác + embed + thống kê | Chưa làm | Cần M1, M2, M4. |
+| M7 Giao diện React | Chưa làm | Cần M2; làm giao diện thật (React+Vite+TS) thay placeholder hiện tại. |
+| M8 Eval harness | Chưa làm | Làm song song được với M4; là cổng phát hành, không phải việc cuối. |
+
+## Thứ tự triển khai
+
+```text
+M0 (xong khung)
+ └─> M1 Database ──> M3 Ingest ──> M4 Truy xuất/ask ──> M6 Đối tác/embed
+        │                ▲                │
+        └─> M2 Rule Engine┘                ├─> M5 Độ mới (gắn vào assess/ask)
+             │                             └─> M8 Eval (khung chạy song song từ M4)
+             └─> M7 Giao diện React (nên bắt đầu sau khi /v1/assess ổn định)
+```
+
+Các nhánh làm song song an toàn:
+
+- Khung M8 (định dạng golden set, harness với mock) chạy song song với M4;
+  đáp án pháp lý trong golden set vẫn do con người điền, để `null` + TODO.
+- Vỏ giao diện M7 (bố cục, i18n) chạy song song với M5/M6 khi API đã đóng băng.
+
+## Điều kiện qua từng bước (definition of done)
+
+Mọi bước đều phải đạt tối thiểu:
+
+1. Test tự động liên quan chạy xanh; không xoá test cũ để né lỗi.
+2. Không hardcode ngưỡng/tỷ lệ/hạn pháp lý trong mã; dữ kiện chưa kiểm chứng
+   để `null`, `verified=false`, kèm TODO.
+3. Không lưu PII/IP thô/câu hỏi nguyên văn ở bất kỳ endpoint nào mới.
+4. Cập nhật README/AGENTS.md nếu hành vi hoặc cách chạy thay đổi.
+
+Riêng từng bước:
+
+- **M1**: migration lên/xuống được trên Postgres+pgvector thật; hàm lọc hiệu
+  lực theo ngày có test ca biên.
+- **M2**: test biên doanh thu (0, 1_000, 1_001, 3_000, 3_001, 49_999, 50_000 triệu),
+  tính phủ kín không chồng lấn, kỳ 2025 bị từ chối 422.
+- **M4**: verifier trích dẫn chạy bằng mã; câu không đủ căn cứ bị refused.
+- **M8**: `eval.gate` chặn phát hành khi chỉ số dưới ngưỡng trong `eval/thresholds.json`.
+
+## Quyết định cần chốt khi tới bước đó (không chốt trước bằng suy đoán)
+
+- Biên 3 tỷ / 50 tỷ và tỷ lệ thuế theo ngành: chờ đối chiếu văn bản gốc.
+- Mô hình LLM/embedding: chọn sau khi chạy golden set (M8) trên 2–3 ứng viên.
+- Nơi lưu rate-limit/spend-guard khi chạy nhiều instance (hiện in-memory trong
+  một tiến trình, sẽ không đủ cho production nhiều replica).
+- Ngưỡng kỹ thuật: điểm liên quan tối thiểu, `K` ẩn danh thống kê, số ngày `stale`.
