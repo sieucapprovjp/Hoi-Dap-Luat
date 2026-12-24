@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 
 from app.core.config import settings
 from app.core.middleware import SecurityAndRateLimitMiddleware
-from app.api.v1 import ask, assess, health
+from app.api.v1 import ask, assess, health, status as status_api
 
 app = FastAPI(
     title="Rõ Luật - Nền tảng Tri thức Chính sách Thuế Hộ Kinh Doanh",
@@ -33,6 +33,7 @@ app.add_middleware(SecurityAndRateLimitMiddleware)
 app.include_router(health.router)
 app.include_router(assess.router)
 app.include_router(ask.router)
+app.include_router(status_api.router)
 
 # 4. Phục vụ Frontend static files nếu đã build (thư mục frontend/dist)
 frontend_dist_path = Path(__file__).resolve().parent.parent / "frontend" / "dist"

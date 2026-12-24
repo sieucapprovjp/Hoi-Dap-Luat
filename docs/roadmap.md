@@ -16,7 +16,7 @@
 | M2 Rule Engine + `/v1/assess` | Đã có engine + endpoint, nội dung pháp lý chờ kiểm chứng | `app/rules/engine.py`, `rules/rules.json` (biên 3/50 tỷ `verified=false`), `rules/changelog.json`, `POST /v1/assess` + `GET /v1/assess/estimate`. Checklist hiện là khung `verified=false` chờ đối chiếu văn bản gốc ở M3. |
 | M3 Ingest PDF → chunk | Đã có parser + CLI + dry-run, ghi DB chờ nối Postgres | `python -m app.ingest run/reindex/amend/review/verify`; tách Chương/Điều/Khoản/Điểm, `path_text`, amend đóng `effective_to` không xoá chunk cũ. OCR là hook báo rõ khi thiếu công cụ. |
 | M4 Truy xuất + `/v1/ask` | Đã có lõi truy xuất lai + endpoint + verifier, nguồn DB là đường dự phòng JSONL khi chưa nối DB | `app/retrieval/` (router từ khoá, RRF từ khoá+vector, verifier mã: chunk_id/quote/con số lạ/điểm liên quan), `POST /v1/ask`. SQL full-text/pgvector thật sẽ thay tầng nạp candidate khi nối Postgres. |
-| M5 Độ mới + `data_status` | Chưa làm | Cần M1, gắn vào M2/M4 sau khi có hai endpoint. |
+| M5 Độ mới + `data_status` | Đã có logic + CLI + endpoint, kho DB/file dự phòng song song | `app/freshness/status.py` (ưu tiên stale > pending_review > current, `STALE_AFTER_DAYS=3`), CLI `python -m app.freshness pending add/list/triage/approve/reject` + `touch-checked`, `GET /v1/status` + `/v1/changelog`; `/v1/assess` và `/v1/ask` đọc `data_status` từ đây. |
 | M6 API đối tác + embed + thống kê | Chưa làm | Cần M1, M2, M4. |
 | M7 Giao diện React | Chưa làm | Cần M2; làm giao diện thật (React+Vite+TS) thay placeholder hiện tại. |
 | M8 Eval harness | Chưa làm | Làm song song được với M4; là cổng phát hành, không phải việc cuối. |
