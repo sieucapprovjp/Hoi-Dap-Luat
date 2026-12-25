@@ -171,6 +171,23 @@ def test_amend_insert_closes_nothing():
     assert chunk.effective_to is None
 
 
+def test_amend_retroactive_closes_chunk_starting_after_amendment():
+    # NĐ 141/2026 hiệu lực 01/01/2026 sửa NĐ 68/2026 hiệu lực 05/03/2026:
+    # chunk cũ bắt đầu sau ngày sửa đổi vẫn phải đóng (không bao giờ hiệu lực).
+    spec = AmendmentSpec(
+        amending="141/2026/NĐ-CP", amended="68/2026/NĐ-CP", article="3", clause=None,
+        action="replace", effective_from=date(2026, 1, 1),
+    )
+    chunk = SimpleNamespace(
+        doc_id=7, article="3", clause=None,
+        effective_from=date(2026, 3, 5), effective_to=None,
+    )
+    closed = apply_amendment([chunk], spec, amended_doc_id=7)
+    assert closed == 1
+    assert chunk.effective_to == date(2026, 1, 1)
+    assert not is_effective(chunk.effective_from, chunk.effective_to, date(2026, 6, 1))
+
+
 # --- OCR (--ocr): render trang scan bằng PyMuPDF + pytesseract (giả lập module) ---
 
 import sys as _sys

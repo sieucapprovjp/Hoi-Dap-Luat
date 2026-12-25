@@ -1,0 +1,68 @@
+# Sửa đổi do con người khai báo từ văn bản gốc, áp dụng bằng:
+#   python -m app.ingest amend --file data/amendments.yaml
+# Nguồn: Nghị định 141/2026/NĐ-CP Điều 1 khoản 1 — sửa cụm từ "500 triệu đồng"
+# thành "01 tỷ đồng" tại các Điều/Khoản liệt kê dưới đây của Nghị định
+# 68/2026/NĐ-CP; hiệu lực thi hành từ ngày 01/01/2026 (Điều 3 NĐ 141/2026).
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "3"
+  clause: null
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa '500 triệu đồng' thành '01 tỷ đồng' tại Điều 3 NĐ 68/2026 (chunk cấp Điều)"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "4"
+  clause: null
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa '500 triệu đồng' thành '01 tỷ đồng' tại Điều 4 NĐ 68/2026 (áp dụng cho mọi chunk khoản của Điều 4)"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "8"
+  clause: "1"
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại khoản 1 Điều 8 NĐ 68/2026"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "9"
+  clause: null
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại Điều 9 NĐ 68/2026 (chunk cấp Điều)"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "10"
+  clause: null
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại Điều 10 NĐ 68/2026 (chunk cấp Điều)"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "11"
+  clause: "3"
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại khoản 3 Điều 11 NĐ 68/2026"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "12"
+  clause: null
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại khoản 1 và khoản 2 Điều 12 NĐ 68/2026 (chunk cấp Điều)"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "17"
+  clause: "4"
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại khoản 4 Điều 17 NĐ 68/2026"
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "18"
+  clause: "3"
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Sửa cụm từ tại khoản 3 Điều 18 NĐ 68/2026"

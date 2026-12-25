@@ -76,8 +76,10 @@ def apply_amendment(chunks: list[Any], spec: AmendmentSpec, amended_doc_id: int)
             continue
         if chunk.effective_to is not None:
             continue
-        if chunk.effective_from >= spec.effective_from:
-            continue
+        # Không chặn theo effective_from của chunk: sửa đổi có thể hồi tố
+        # về trước ngày hiệu lực của văn bản bị sửa (vd NĐ 141/2026 hiệu lực
+        # 01/01/2026 sửa NĐ 68/2026 hiệu lực 05/03/2026) — khi đó chunk cũ
+        # không bao giờ có hiệu lực (effective_to < effective_from).
         chunk.effective_to = spec.effective_from
         closed += 1
     return closed

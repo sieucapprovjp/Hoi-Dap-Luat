@@ -229,7 +229,15 @@ def cmd_review(args: argparse.Namespace) -> int:
     except Exception as db_exc:
         jsonl_path = _processed_path(args.so_hieu)
         if jsonl_path.is_file():
-            print(f"(DB không dùng được: {db_exc}; đọc bản dry-run {jsonl_path})", file=sys.stderr)
+            db_reason = next(
+                (ln.strip() for ln in str(db_exc).splitlines() if ln.strip()),
+                type(db_exc).__name__,
+            )
+            print(
+                f"(DB không dùng được [{type(db_exc).__name__}: {db_reason[:160]}]; "
+                f"đọc bản dry-run {jsonl_path})",
+                file=sys.stderr,
+            )
             for line in jsonl_path.read_text(encoding="utf-8").splitlines():
                 record = json.loads(line)
                 print(f"--- {record.get('path_text')} | verified={record.get('verified')}")
