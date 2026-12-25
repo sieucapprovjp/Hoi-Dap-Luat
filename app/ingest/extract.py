@@ -56,21 +56,47 @@ def quality_report(pages: list[PageText]) -> dict:
     }
 
 
-def try_ocr_low_text_pages(pages: list[PageText]) -> list[PageText]:
-    """Thử OCR các trang ít text. Ném RuntimeError rõ ràng nếu thiếu công cụ.
+def try_ocr_low_text_pages(
+    pages: list[PageText], pdf_path: Path | None = None
+) -> list[PageText]:
+    """OCR các trang ít text bằng PyMuPDF render + pytesseract (lang=vie).
 
-    OCR cần môi trường cài sẵn: PyMuPDF (fitz) để render trang và
-    pytesseract + tesseract với ngôn ngữ vie. Không tự cài gì ở đây.
+    Chỉ thay thế nội dung của trang bị coi là scan/ảnh; trang đã có lớp text
+    được giữ nguyên. Ném RuntimeError rõ ràng nếu thiếu công cụ hoặc thiếu
+    đường dẫn PDF (không có cách render trang từ PageText thuần). OCR cần
+    môi trường cài sẵn ngoài Python: binary tesseract với dữ liệu vie.
     """
+    if pdf_path is None:
+        raise RuntimeError(
+            "OCR cần đường dẫn file PDF để render trang; hãy truyền pdf_path "
+            "hoặc nạp bản PDF có lớp text."
+        )
     try:
-        import fitz  # noqa: F401
-        import pytesseract  # noqa: F401
+        import fitz
+        import pytesseract
+        from PIL import Image
     except ImportError as exc:
         raise RuntimeError(
-            "OCR chưa khả dụng: cần PyMuPDF + pytesseract + tesseract (lang=vie). "
+            "OCR chưa khả dụng: cần PyMuPDF + Pillow + pytesseract + tesseract (lang=vie). "
             "Hãy cài ngoài hệ thống hoặc tắt --ocr và nạp bản PDF có text."
         ) from exc
-    raise RuntimeError(
-        "OCR trên đường ống hiện chưa nối render từng trang; "
-        "hãy dùng PDF có lớp text hoặc bổ sung bước render trong try_ocr_low_text_pages."
-    )
+
+    low_threshold = settings.INGEST_LOW_TEXT_PAGE_CHARS
+    low_pages = {p.page for p in pages if len(p.text.strip()) < low_threshold}
+    if not low_pages:
+        return pages
+
+    document = fitz.open(str(pdf_path))
+    try:
+        result: list[PageText] = []
+        for page in pages:
+            if page.page not in low_pages:
+                result.append(page)
+                continue
+            pixmap = document[page.page - 1].get_pixmap(dpi=300)
+            image = Image.frombytes("RGB", [pixmap.width, pixmap.height], pixmap.samples)
+            ocr_text = pytesseract.image_to_string(image, lang="vie")
+            result.append(PageText(page=page.page, text=ocr_text))
+        return result
+    finally:
+        document.close()

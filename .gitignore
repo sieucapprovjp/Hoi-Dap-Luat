@@ -64,3 +64,8 @@ htmlcov/
 # OS generated
 .DS_Store
 Thumbs.db
+
+# File HTML tải tạm để nghiên cứu ở thư mục gốc (không thuộc repo)
+bing*.html
+tvpl.html
+vbpl.html

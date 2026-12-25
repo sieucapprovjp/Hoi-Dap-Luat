@@ -58,12 +58,15 @@ async def ask_endpoint(
             status_code=422,
             detail=f"Câu hỏi dài tối đa {settings.QUESTION_MAX_CHARS} ký tự",
         )
+    ask_as_of = payload.as_of or date.today()
     outcome = await ask_question(
         question=payload.question,
-        records=load_records(payload.as_of or date.today()),
         llm=get_llm_client(),
         embedder=get_embedder(),
         as_of=payload.as_of,
+        records_loader=lambda q, e: load_records(
+            ask_as_of, question=q, query_embedding=e
+        ),
     )
     record_event(
         EventRecord(

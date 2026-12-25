@@ -181,7 +181,7 @@ async def test_effective_date_switches_basis():
 async def test_ask_endpoint_with_client(client: AsyncClient, monkeypatch):
     from app.api.v1 import ask as ask_module
 
-    monkeypatch.setattr(ask_module, "load_records", lambda as_of: [make_chunk(1, CONTENT)])
+    monkeypatch.setattr(ask_module, "load_records", lambda as_of, **_kw: [make_chunk(1, CONTENT)])
     monkeypatch.setattr(ask_module, "get_llm_client", lambda: valid_llm())
     monkeypatch.setattr(ask_module, "get_embedder", lambda: FixedEmbedder())
 

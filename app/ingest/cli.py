@@ -63,9 +63,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             f"CẢNH BÁO: trang {report['low_text_pages']} có quá ít ký tự, nghi là ảnh/scan.",
             file=sys.stderr,
         )
-        if args.ocr:
+        if args.ocr and pdf_path.suffix.lower() == ".pdf":
             try:
-                pages = try_ocr_low_text_pages(pages)
+                pages = try_ocr_low_text_pages(pages, pdf_path)
+                report = quality_report(pages)
+                print(f"Báo cáo chất lượng sau OCR: {json.dumps(report, ensure_ascii=False)}")
             except RuntimeError as exc:
                 print(f"OCR không chạy được: {exc}", file=sys.stderr)
 

@@ -105,15 +105,30 @@ class MockEmbedder(Embedder):
 
 
 def get_llm_client() -> LLMClient:
-    """Factory lấy LLM client theo cấu hình."""
+    """Factory lấy LLM client theo cấu hình (mock | gemini | anthropic)."""
     if settings.LLM_PROVIDER == "mock":
         return MockLLMClient()
-    # Các provider gemini và anthropic sẽ cài đặt chi tiết ở các module sau
-    raise NotImplementedError(f"LLM provider '{settings.LLM_PROVIDER}' chưa được kích hoạt trong M0.")
+    from app.llm.providers import AnthropicLLMClient, GeminiLLMClient
+
+    if settings.LLM_PROVIDER == "gemini":
+        return GeminiLLMClient()
+    return AnthropicLLMClient()
 
 
 def get_embedder() -> Embedder:
-    """Factory lấy Embedder theo cấu hình."""
+    """Factory lấy Embedder theo cấu hình (mock | gemini).
+
+    Anthropic không có embeddings API riêng nên EMBED_PROVIDER=anthropic bị
+    từ chối rõ ràng tại factory thay vì âm thầm trả vector giả.
+    """
     if settings.EMBED_PROVIDER == "mock":
         return MockEmbedder(dim=settings.EMBED_DIM)
-    raise NotImplementedError(f"Embedder provider '{settings.EMBED_PROVIDER}' chưa được kích hoạt trong M0.")
+    if settings.EMBED_PROVIDER == "gemini":
+        from app.llm.providers import GeminiEmbedder
+
+        return GeminiEmbedder()
+    raise RuntimeError(
+        "EMBED_PROVIDER=anthropic không khả dụng: Anthropic không cung cấp "
+        "embeddings API. Hãy dùng EMBED_PROVIDER=gemini (đặt EMBED_DIM khớp "
+        "model) hoặc mock khi test."
+    )

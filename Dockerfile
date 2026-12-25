@@ -23,9 +23,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Cài đặt thư viện hệ thống cần thiết (nếu cần)
+# Cài đặt thư viện hệ thống: curl cho healthcheck, tesseract OCR tiếng Việt (M3 --ocr)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    tesseract-ocr \
+    tesseract-ocr-vie \
     && rm -rf /var/lib/apt/lists/*
 
 # Cài đặt dependencies Python

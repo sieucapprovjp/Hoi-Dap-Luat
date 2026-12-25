@@ -150,3 +150,77 @@ def test_amend_insert_closes_nothing():
     )
     assert apply_amendment([chunk], spec, amended_doc_id=1) == 0
     assert chunk.effective_to is None
+
+
+# --- OCR (--ocr): render trang scan bằng PyMuPDF + pytesseract (giả lập module) ---
+
+import sys as _sys
+import types as _types
+
+import pytest as _pytest
+
+from app.ingest.extract import try_ocr_low_text_pages
+
+
+def _install_fake_ocr_modules(monkeypatch):
+    fake_fitz = _types.ModuleType("fitz")
+    fake_pil = _types.ModuleType("PIL")
+    fake_image_module = _types.ModuleType("PIL.Image")
+    fake_tess = _types.ModuleType("pytesseract")
+
+    class _Pixmap:
+        width, height, samples = 2, 2, b"\x00" * 12
+
+    class _Page:
+        def get_pixmap(self, dpi):
+            assert dpi == 300
+            return _Pixmap()
+
+    class _Doc:
+        def __init__(self, pages):
+            self._pages = pages
+            self.closed = False
+
+        def __getitem__(self, index):
+            return self._pages[index]
+
+        def close(self):
+            self.closed = True
+
+    created = {}
+
+    def _open(path):
+        created["path"] = path
+        created["doc"] = _Doc([_Page(), _Page()])
+        return created["doc"]
+
+    fake_fitz.open = _open
+    fake_image_module.frombytes = staticmethod(lambda mode, size, data: ("IMG", mode, size))
+    fake_pil.Image = fake_image_module
+    fake_tess.image_to_string = lambda image, lang: "Văn bản OCR từ trang scan."
+
+    monkeypatch.setitem(_sys.modules, "fitz", fake_fitz)
+    monkeypatch.setitem(_sys.modules, "PIL", fake_pil)
+    monkeypatch.setitem(_sys.modules, "PIL.Image", fake_image_module)
+    monkeypatch.setitem(_sys.modules, "pytesseract", fake_tess)
+    return created
+
+
+def test_ocr_replaces_only_low_text_pages(monkeypatch, tmp_path):
+    created = _install_fake_ocr_modules(monkeypatch)
+    pdf = tmp_path / "scan.pdf"
+    pdf.write_bytes(b"%PDF-fake")
+    pages = [
+        PageText(1, "đủ nội dung " * 20),  # trang có text: giữ nguyên
+        PageText(2, ""),  # trang scan: OCR thay thế
+    ]
+    result = try_ocr_low_text_pages(pages, pdf)
+    assert result[0].text == pages[0].text
+    assert result[1].text == "Văn bản OCR từ trang scan."
+    assert created["path"] == str(pdf)
+    assert created["doc"].closed is True
+
+
+def test_ocr_requires_pdf_path():
+    with _pytest.raises(RuntimeError, match="đường dẫn file PDF"):
+        try_ocr_low_text_pages([PageText(1, "")])

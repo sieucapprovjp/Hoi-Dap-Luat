@@ -1,5 +1,6 @@
 """Dịch vụ hỏi đáp tầng 2 (M4): router -> truy xuất -> LLM -> verifier."""
 
+from collections.abc import Callable
 from datetime import date
 
 from app.core.config import settings
@@ -43,13 +44,14 @@ def _refused(reason: str, suggestion: str | None, topic: str | None, errors: lis
 async def ask_question(
     *,
     question: str,
-    records: list[ChunkRecord],
+    records: list[ChunkRecord] | None = None,
     llm: LLMClient,
     embedder: Embedder,
     as_of: date | None = None,
     top_k: int | None = None,
     require_verified: bool | None = None,
     min_score: float | None = None,
+    records_loader: Callable[[str, list[float] | None], list[ChunkRecord]] | None = None,
 ) -> dict:
     ask_date = as_of or date.today()
     decision = classify_scope(question)
@@ -58,8 +60,15 @@ async def ask_question(
         return _refused(decision.reason or "out_of_scope", decision.suggestion, None)
 
     query_embedding = (await embedder.embed([question]))[0]
+    # Có records_loader (đường DB ở endpoint): nạp ứng viên SQL sau router +
+    # embedding; không thì dùng danh sách records truyền vào (test/eval).
+    active_records = (
+        records_loader(question, query_embedding)
+        if records_loader is not None
+        else (records or [])
+    )
     retrieved = retrieve(
-        records,
+        active_records,
         question,
         query_embedding,
         as_of=ask_date,

@@ -124,16 +124,19 @@ Dự án được đóng gói thành một Docker image duy nhất (multi-stage:
 
 ## 5. Trạng thái hiện tại và giới hạn đã biết
 
-- **Đã có (M0 khung):** `/v1/health`, config bằng biến môi trường, rate-limit/spend-guard
-  in-memory, interface LLM/Embedder với bản mock, Docker cổng 7860.
-- **Chưa có (M1–M8):** database/migration, Rule Engine + `/v1/assess`, ingest PDF,
-  truy xuất + `/v1/ask`, độ mới `data_status`, API đối tác, giao diện React thật, eval harness.
+- **Đã có (M0–M8):** `/v1/health`, config bằng biến môi trường, rate-limit/spend-guard
+  in-memory, interface LLM/Embedder với bản mock + provider thật Gemini/Anthropic,
+  Docker cổng 7860; schema Postgres+pgvector với migration đã kiểm chứng lên/xuống trên
+  Postgres thật; Rule Engine + `/v1/assess`; ingest PDF (gồm OCR `--ocr` với tesseract vie);
+  truy xuất lai + `/v1/ask` (ứng viên SQL GIN/pgvector khi có DB); độ mới `data_status`;
+  API đối tác + khung nhúng; giao diện React thật; eval harness + cổng phát hành.
   Chi tiết trạng thái từng module: [`docs/roadmap.md`](docs/roadmap.md).
-- **Giới hạn của khung hiện tại, không được hiểu là đã sẵn sàng production:**
-  - LLM/Embedder mới có bản **mock** tất định; chọn `gemini|anthropic` sẽ báo `NotImplementedError`.
+- **Giới hạn hiện tại, không được hiểu là đã sẵn sàng production:**
+  - Chưa có corpus pháp lý đã duyệt (`verified=true`) và đáp án chuẩn trong golden set —
+    nội dung pháp lý vẫn `verified=false` chờ con người đối chiếu văn bản gốc, chọn model
+    LLM/embedding chỉ là cấu hình mặc định cho tới khi chạy eval `--live` (cần API key thật).
   - Rate limiter và Spend Guard lưu state **trong bộ nhớ của một tiến trình**; chạy nhiều
     instance/replica sẽ không còn đúng.
-  - Frontend trong `frontend/` mới là trang tĩnh placeholder (một file JS), **chưa phải** React+TypeScript.
   - Khi `ENVIRONMENT=production`, ứng dụng từ chối khởi động nếu thiếu `ADMIN_TOKEN`
     bí mật thật hoặc nếu `ALLOWED_ORIGINS` chứa `"*"` — phải cấu hình cụ thể qua `.env`.
 
