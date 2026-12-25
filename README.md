@@ -1,5 +1,7 @@
 # Rõ Luật (Policy Knowledge Engine)
 
+**Repository:** [github.com/sieucapprovjp/Hoi-Dap-Luat](https://github.com/sieucapprovjp/Hoi-Dap-Luat)
+
 > **Lớp tri thức chính sách thuế hộ kinh doanh có kiểm chứng và cam kết.**
 > Giai đoạn hiện tại: **post-hackathon** — dự án khởi đầu là bản nộp cuộc thi làm nhanh trong 1 tuần,
 > nay phát triển dài hạn theo thứ tự phụ thuộc kỹ thuật. Lộ trình và tiêu chí nghiệm thu: [`docs/roadmap.md`](docs/roadmap.md).
@@ -34,7 +36,10 @@ Mục tiêu là cung cấp API và khung nhúng cho ngân hàng, ví điện t�
 │   ├── retrieval/        # Hybrid search (Postgres full-text + pgvector cosine)
 │   ├── ingest/           # Pipeline trích xuất PDF Điều/Khoản
 │   ├── freshness/        # Quản lý văn bản mới và data_status
-│   └── llm/              # Interfaces LLMClient, Embedder & Mock
+│   ├── partners/         # API key đối tác (chỉ lưu băm), CLI tạo khóa
+│   ├── stats/            # Sự kiện ẩn danh + thống kê k-anonymity
+│   ├── db/               # Models SQLAlchemy, session, lọc hiệu lực, seed/reindex
+│   └── llm/              # Interfaces LLMClient/Embedder, bản Mock + provider thật Gemini/Anthropic
 ├── rules/                # rules.json có phiên bản, changelog.json
 ├── data/
 │   ├── raw/              # PDF văn bản pháp luật gốc (tải thủ công)
@@ -42,6 +47,7 @@ Mục tiêu là cung cấp API và khung nhúng cho ngân hàng, ví điện t�
 ├── eval/                 # Golden set và harness kiểm thử chất lượng
 ├── frontend/             # Giao diện React + Vite + TypeScript (Mobile-first)
 ├── migrations/           # Alembic migrations (schema Postgres + pgvector)
+├── docs/                 # roadmap.md, adr/ (quyết định kiến trúc)
 ├── tests/                # Bộ kiểm thử tự động pytest
 ├── scripts/              # Scripts phát triển (dev, test, lint, migrate)
 ├── Dockerfile            # Multi-stage Dockerfile cho Hugging Face & Render
@@ -56,10 +62,15 @@ Mục tiêu là cung cấp API và khung nhúng cho ngân hàng, ví điện t�
 ### Yêu cầu:
 - Python 3.11+ (khuyến nghị 3.12)
 - Node.js 20+ và npm (để phát triển Frontend)
+- PostgreSQL + pgvector khi chạy đường DB thật và test tích hợp (tạo nhanh bằng Docker, xem mục 5);
+  không có DB thì hệ thống tự dùng kho file/JSONL dự phòng cho dev
+- Tesseract bản tiếng Việt (`vie`) chỉ khi chạy ingest với `--ocr` trên PDF scan
 
 ### Các bước:
 1. **Clone repo và tạo môi trường ảo Python:**
    ```bash
+   git clone https://github.com/sieucapprovjp/Hoi-Dap-Luat.git
+   cd Hoi-Dap-Luat
    python -m venv .venv
    # Kích hoạt trên Windows PowerShell:
    .\.venv\Scripts\Activate.ps1
@@ -76,12 +87,26 @@ Mục tiêu là cung cấp API và khung nhúng cho ngân hàng, ví điện t�
    ```bash
    cp .env.example .env
    ```
-
-4. **Chạy kiểm thử (pytest):**
+   Mặc định `.env.example` dùng provider `mock` (không cần API key). Hồ sơ model
+   free/nhỏ đã chốt xem [`docs/adr/0001-chon-ho-so-free-gemini-flash-lite.md`](docs/adr/0001-chon-ho-so-free-gemini-flash-lite.md)
+   (Gemini Flash-Lite + Embedding cắt 768 chiều, đặt trong `.env` khi có `LLM_API_KEY` free).
+   Nếu dùng `DATABASE_URL` thật, tạo schema trước:
    ```bash
-   pytest -v
+   alembic upgrade head
+   ```
+
+4. **Chạy kiểm thử:**
+   ```bash
+   pytest -q            # backend: 108 passed + 2 skipped khi chưa có DB thật
+   cd frontend && npm test && npm run build
    # Hoặc trên Windows:
    .\scripts\test.ps1
+   ```
+   Muốn chạy thêm test migration/tích hợp DB thật (110 passed), dựng Postgres+pgvector
+   rồi đặt `TEST_DATABASE_URL` (xem chú thích trong `.env.example`), ví dụ bằng Docker:
+   ```bash
+   docker run -d --name ro-luat-test-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ro_luat_test -p 55432:5432 pgvector/pgvector:pg16
+   # TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55432/ro_luat_test
    ```
 
 5. **Khởi chạy máy chủ phát triển:**
@@ -107,6 +132,8 @@ Dự án được đóng gói thành một Docker image duy nhất (multi-stage:
    - `DATABASE_URL`: Đường dẫn Neon PostgreSQL + pgvector
    - `LLM_PROVIDER`: `gemini` (hoặc `anthropic`, `mock`)
    - `LLM_API_KEY`: API key của mô hình
+   - `EMBED_PROVIDER`: `gemini` (hoặc `mock`; Anthropic không có embeddings API)
+   - `EMBED_DIM`: `768` — phải khớp cột vector ở DB của hồ sơ free đã chốt (ADR 0001)
    - `ADMIN_TOKEN`: Khóa quản trị hệ thống
    - `SPEND_GUARD_USD_PER_DAY`: Ngưỡng ngân sách bảo vệ
 5. Push mã nguồn lên repo Git của Space. Hugging Face sẽ tự động build và chạy container với người dùng non-root (`UID 1000`).
@@ -133,19 +160,22 @@ Dự án được đóng gói thành một Docker image duy nhất (multi-stage:
   Chi tiết trạng thái từng module: [`docs/roadmap.md`](docs/roadmap.md).
 - **Giới hạn hiện tại, không được hiểu là đã sẵn sàng production:**
   - Chưa có corpus pháp lý đã duyệt (`verified=true`) và đáp án chuẩn trong golden set —
-    nội dung pháp lý vẫn `verified=false` chờ con người đối chiếu văn bản gốc, chọn model
-    LLM/embedding chỉ là cấu hình mặc định cho tới khi chạy eval `--live` (cần API key thật).
+    nội dung pháp lý vẫn `verified=false` chờ con người đối chiếu văn bản gốc. Model
+    LLM/embedding đã chốt hồ sơ free ở ADR 0001 (Flash-Lite + Embedding 001 @768,
+    cần `LLM_API_KEY` free để chạy eval `--live` kiểm chứng lại quyết định này).
   - Rate limiter và Spend Guard lưu state **trong bộ nhớ của một tiến trình**; chạy nhiều
     instance/replica sẽ không còn đúng.
   - Khi `ENVIRONMENT=production`, ứng dụng từ chối khởi động nếu thiếu `ADMIN_TOKEN`
     bí mật thật hoặc nếu `ALLOWED_ORIGINS` chứa `"*"` — phải cấu hình cụ thể qua `.env`.
+
+---
 
 ## 6. Kiểm thử Chấp nhận (Acceptance Checklist M0 — mốc lịch sử hackathon)
 
 - [x] Dockerfile đa tầng build frontend Node.js và chạy backend Python trên cổng 7860 với người dùng non-root.
 - [x] Endpoint `GET /v1/health` trả về `{"status":"ok","release":"<id>"}` kèm security headers.
 - [x] Cấu hình `pydantic-settings` đọc đầy đủ các biến môi trường bắt buộc.
-- [x] Interface `LLMClient` và `Embedder` với bản Mock tất định (deterministic).
+- [x] Interface `LLMClient` và `Embedder` với bản Mock tất định (deterministic), kèm provider thật Gemini/Anthropic.
 - [x] Middleware bảo vệ: Rate limit, Spend Guard, băm IP với muối quay vòng không lưu IP thô.
-- [x] Bộ test `pytest` chạy thông qua 10/10 test mẫu.
+- [x] Bộ test `pytest` toàn dự án chạy xanh: 108 passed + 2 skipped khi chưa có DB thật; 110 passed với `TEST_DATABASE_URL` (Postgres+pgvector).
 - [x] Không lưu bất kỳ secret/khóa bí mật nào trong repository.
