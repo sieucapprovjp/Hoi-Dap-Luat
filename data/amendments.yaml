@@ -66,3 +66,11 @@
   action: replace
   effective_from: "2026-01-01"
   note: "Sửa cụm từ tại khoản 3 Điều 18 NĐ 68/2026"
+# NĐ 141/2026 Điều 2 thay thế toàn bộ khoản 5 Điều 8 NĐ 68/2026 (sử dụng hóa đơn điện tử)
+- amending: "141/2026/NĐ-CP"
+  amended: "68/2026/NĐ-CP"
+  article: "8"
+  clause: "5"
+  action: replace
+  effective_from: "2026-01-01"
+  note: "Điều 2 NĐ 141/2026 thay thế khoản 5 Điều 8 NĐ 68/2026 về sử dụng hóa đơn điện tử"
