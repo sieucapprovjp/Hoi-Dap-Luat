@@ -128,9 +128,11 @@ async def test_gemini_embedder_batch():
 
     embedder = GeminiEmbedder(api_key="k", dim=3, transport=_transport(handler))
     vectors = await embedder.embed(["một", "hai"])
-    assert vectors == [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]
+    # Vector được chuẩn hoá đơn vị (yêu cầu với bản cắt chiều của gemini-embedding).
+    assert [round(v, 6) for v in vectors[0]] == [0.267261, 0.534522, 0.801784]
     assert embedder.dimension == 3
     assert len(seen["body"]["requests"]) == 2
+    assert seen["body"]["requests"][0]["outputDimensionality"] == 3
 
 
 @pytest.mark.asyncio

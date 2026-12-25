@@ -27,14 +27,16 @@ class Settings(BaseSettings):
     LLM_PROVIDER: Literal["gemini", "anthropic", "mock"] = "mock"
     LLM_API_KEY: str | None = None
     EMBED_PROVIDER: Literal["gemini", "anthropic", "mock"] = "mock"
-    # Kích thước vector embedding; phải khớp với Embedder đang dùng (mock mặc định 384).
+    # Kích thước vector embedding; phải khớp với Embedder đang dùng (mock mặc định 768 —
+    # cùng chiều cắt MRL khuyến nghị của gemini-embedding-001, xem docs/adr/0001).
     # Đổi giá trị này đồng nghĩa phải tạo lại cột vector ở cấp DB (migration mới) và reindex.
-    EMBED_DIM: int = 384
+    EMBED_DIM: int = 768
     EMBED_API_KEY: str | None = None  # trống thì Embedder dùng LLM_API_KEY
 
     # Provider thật (Gemini/Anthropic) — tên model/base URL cấu hình được, đổi qua env.
-    GEMINI_MODEL: str = "gemini-2.0-flash"
-    GEMINI_EMBED_MODEL: str = "text-embedding-004"  # 768 chiều: đặt EMBED_DIM=768 khi dùng
+    # Mặc định là hồ sơ free/nhỏ đã chốt (ADR 0001): Flash-Lite + Embedding cắt 768.
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_EMBED_MODEL: str = "gemini-embedding-001"  # xuất 768 chiều qua outputDimensionality
     GEMINI_API_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"
     ANTHROPIC_MODEL: str = "claude-haiku-4-5"
     ANTHROPIC_API_BASE_URL: str = "https://api.anthropic.com"

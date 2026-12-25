@@ -60,7 +60,9 @@ Riêng từng bước:
 ## Quyết định cần chốt khi tới bước đó (không chốt trước bằng suy đoán)
 
 - Biên 3 tỷ / 50 tỷ và tỷ lệ thuế theo ngành: chờ đối chiếu văn bản gốc.
-- Mô hình LLM/embedding: chọn sau khi chạy golden set (M8) trên 2–3 ứng viên.
+- Mô hình LLM/embedding: đã chốt hồ sơ free/nhỏ ở ADR 0001 (`gemini-3.5-flash-lite` +
+  `gemini-embedding-001` @768 chiều, cần `LLM_API_KEY` free); mở lại quyết định này nếu
+  eval `--live` trên golden set đã có đáp án chuẩn cho thấy không đạt ngưỡng.
 - Nơi lưu rate-limit/spend-guard khi chạy nhiều instance (hiện in-memory trong
   một tiến trình, sẽ không đủ cho production nhiều replica).
 - Ngưỡng kỹ thuật: điểm liên quan tối thiểu, `K` ẩn danh thống kê, số ngày `stale`.

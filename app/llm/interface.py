@@ -79,7 +79,7 @@ class MockLLMClient(LLMClient):
 class MockEmbedder(Embedder):
     """Bản mock Embedder với đầu ra xác định (deterministic) từ SHA256 của văn bản."""
 
-    def __init__(self, dim: int = 384, model_name: str = "mock-embedder-v1"):
+    def __init__(self, dim: int = 768, model_name: str = "mock-embedder-v1"):
         self._dim = dim
         self._model_name = model_name
 

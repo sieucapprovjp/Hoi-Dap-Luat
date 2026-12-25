@@ -291,11 +291,17 @@ class GeminiEmbedder(_HttpJsonClient, Embedder):
             raise RuntimeError(
                 "Thiếu EMBED_API_KEY/LLM_API_KEY cho Gemini Embedder (đặt qua biến môi trường)."
             )
+        # gemini-embedding-001/2 xuất mặc định 3072 chiều và cắt bằng
+        # outputDimensionality (khuyến nghị 768/1536/3072); bản cắt phải chuẩn hoá
+        # lại về vector đơn vị (tài liệu embeddings của Gemini). Model cũ
+        # text-embedding-004 không nhận tham số này nên chỉ gửi khi phù hợp.
+        send_dim = self._model.startswith("gemini-embedding")
         payload = {
             "requests": [
                 {
                     "model": f"models/{self._model}",
                     "content": {"parts": [{"text": text}]},
+                    **({"outputDimensionality": self._dim} if send_dim else {}),
                 }
                 for text in texts
             ]
@@ -316,5 +322,9 @@ class GeminiEmbedder(_HttpJsonClient, Embedder):
                     f"Gemini trả vector {len(values) if isinstance(values, list) else 'không hợp lệ'} "
                     f"chiều, EMBED_DIM đang cấu hình {self._dim}; hãy khớp EMBED_DIM với model."
                 )
-            vectors.append([float(v) for v in values])
+            vector = [float(v) for v in values]
+            norm = sum(v * v for v in vector) ** 0.5
+            if norm > 0:
+                vector = [v / norm for v in vector]
+            vectors.append(vector)
         return vectors
