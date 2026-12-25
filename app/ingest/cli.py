@@ -32,6 +32,13 @@ from app.llm.interface import Embedder, get_embedder
 PROCESSED_DIR = Path("data/processed")
 
 
+def _processed_path(so_hieu: str) -> Path:
+    """Đường file dry-run theo số hiệu; thay `/` để số hiệu thật (68/2026/NĐ-CP)
+    không tạo thư mục con trong data/processed."""
+    safe = so_hieu.replace("/", "-").replace("\\", "-")
+    return PROCESSED_DIR / f"{safe}.jsonl"
+
+
 async def _embed_with_retry(embedder: Embedder, texts: list[str], attempts: int = 3) -> list[list[float]]:
     last_exc: Exception | None = None
     for _ in range(attempts):
@@ -80,7 +87,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     if args.dry_run:
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-        out_path = PROCESSED_DIR / f"{args.so_hieu}.jsonl"
+        out_path = _processed_path(args.so_hieu)
         with out_path.open("w", encoding="utf-8") as fh:
             for draft in parsed.chunks:
                 fh.write(
@@ -220,7 +227,7 @@ def cmd_review(args: argparse.Namespace) -> int:
                 print(chunk.content)
             return 0
     except Exception as db_exc:
-        jsonl_path = PROCESSED_DIR / f"{args.so_hieu}.jsonl"
+        jsonl_path = _processed_path(args.so_hieu)
         if jsonl_path.is_file():
             print(f"(DB không dùng được: {db_exc}; đọc bản dry-run {jsonl_path})", file=sys.stderr)
             for line in jsonl_path.read_text(encoding="utf-8").splitlines():

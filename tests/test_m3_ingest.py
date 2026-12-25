@@ -108,6 +108,25 @@ def test_dry_run_writes_jsonl_without_db(tmp_path, monkeypatch):
     assert len(again) == 2
 
 
+def test_dry_run_so_hieu_with_slashes_writes_flat_file(tmp_path, monkeypatch):
+    # Số hiệu thật như 68/2026/NĐ-CP không được tạo thư mục con khi dry-run.
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data" / "processed").mkdir(parents=True)
+    source = tmp_path / "sample.txt"
+    source.write_text(_fixture_text(), encoding="utf-8")
+    rc = ingest_main(
+        [
+            "run", "--pdf", str(source), "--so-hieu", "68/2026/NĐ-CP",
+            "--title", "Văn bản mẫu", "--effective", "2026-01-01", "--dry-run",
+        ]
+    )
+    assert rc == 0
+    out = tmp_path / "data" / "processed" / "68-2026-NĐ-CP.jsonl"
+    assert out.is_file()
+    records = [json.loads(ln) for ln in out.read_text(encoding="utf-8").splitlines()]
+    assert records[0]["so_hieu"] == "68/2026/NĐ-CP"  # giá trị gốc giữ nguyên trong file
+
+
 def test_amend_load_and_close_effective():
     text = (
         "- amending: '99/2026'\n  amended: '01/2026'\n  article: '1'\n  clause: '1'\n"
